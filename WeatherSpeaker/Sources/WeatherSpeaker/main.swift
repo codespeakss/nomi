@@ -137,9 +137,9 @@ func buildReport(dayLabel: String, index: Int, daily: Daily) -> String {
     }
     if let pop = pop {
         if pop == 0 {
-            parts.append("降雨概率为零。")
+            parts.append("降雨率 零。")
         } else {
-            parts.append("降雨概率百分之\(intToChinese(pop))。")
+            parts.append("降雨率 \(intToChinese(pop))。")
         }
     }
     if let wind = wind {
@@ -185,6 +185,16 @@ func isQuietHours(now: Date = Date()) -> Bool {
     return false
 }
 
+// Only include tomorrow's weather after 18:01 local time
+func shouldIncludeTomorrow(now: Date = Date()) -> Bool {
+    let calendar = Calendar.current
+    let comps = calendar.dateComponents(in: TimeZone.current, from: now)
+    guard let hour = comps.hour, let minute = comps.minute else { return true }
+    if hour < 18 { return false }
+    if hour == 18 && minute < 1 { return false }
+    return true
+}
+
 // MARK: - Main
 
 do {
@@ -225,10 +235,13 @@ do {
 
     // 3) Compose speech
     let today = buildReport(dayLabel: "今天", index: 0, daily: weather.daily)
-    let tomorrow = buildReport(dayLabel: "明天", index: 1, daily: weather.daily)
-
     let intro = ""
-    let message = [intro, today, tomorrow].joined(separator: "")
+    var segments: [String] = [intro, today]
+    if shouldIncludeTomorrow() {
+        let tomorrow = buildReport(dayLabel: "明天", index: 1, daily: weather.daily)
+        segments.append(tomorrow)
+    }
+    let message = segments.joined(separator: "")
 
     // 4) Speak (Mandarin Chinese voice: Ting-Ting)
     speak(message, voice: "Ting-Ting", rateWPM: 180)

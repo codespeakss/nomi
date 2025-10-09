@@ -131,7 +131,7 @@ func buildReport(dayLabel: String, index: Int, daily: Daily) -> String {
     let wind = daily.windspeed_10m_max?[safe: index]
 
     var parts: [String] = []
-    parts.append("\(dayLabel)天气：\(code)。")
+    parts.append("\(dayLabel) \(code)。")
     if let tmin = tmin, let tmax = tmax {
         parts.append("气温\(intToChinese(tmin))到\(intToChinese(tmax))度。")
     }
@@ -143,7 +143,7 @@ func buildReport(dayLabel: String, index: Int, daily: Daily) -> String {
         }
     }
     if let wind = wind {
-        parts.append("最大风速\(intToChinese(Int(round(wind))))公里每小时。")
+        parts.append("最大风速\(intToChinese(Int(round(wind))))。")
     }
     return parts.joined(separator: "")
 }
